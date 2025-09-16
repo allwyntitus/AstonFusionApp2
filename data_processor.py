@@ -5,17 +5,32 @@ import csv
 from typing import List, Dict, Any, Optional
 from datetime import datetime
 import io
+from database_manager import DatabaseManager
 
 class DataProcessor:
     def __init__(self):
         self.data_buffer: List[Dict[str, Any]] = []
         self.processed_data: Optional[pd.DataFrame] = None
+        self.db_manager = DatabaseManager()
+        self.logging_enabled = False
+        self.current_session_id = None
         
     def add_measurement(self, measurement: Dict[str, Any]):
         """Add a new measurement to the data buffer"""
         # Add readable timestamp
         measurement['datetime'] = datetime.fromtimestamp(measurement['timestamp'])
         self.data_buffer.append(measurement)
+        
+        # Log to database if enabled
+        if self.logging_enabled and self.current_session_id:
+            self.db_manager.log_measurement(
+                distance=measurement.get('distance', 0),
+                amplitude=measurement.get('amplitude'),
+                temperature=measurement.get('temperature'),
+                raw_data={k: v for k, v in measurement.items() 
+                         if k not in ['distance', 'amplitude', 'temperature']},
+                session_id=self.current_session_id
+            )
         
         # Update processed data
         self._update_processed_data()
@@ -212,3 +227,54 @@ class DataProcessor:
             'metrics': metrics,
             'total_measurements': len(self.processed_data)
         }
+    
+    # Database logging methods
+    def start_logging_session(self, session_name: str, device_serial: str = None, 
+                             configuration: Dict = None, notes: str = None) -> bool:
+        """Start a new logging session"""
+        try:
+            session_id = self.db_manager.create_session(
+                session_name=session_name,
+                device_serial=device_serial,
+                configuration=configuration,
+                notes=notes
+            )
+            
+            if session_id:
+                self.current_session_id = session_id
+                self.logging_enabled = True
+                return True
+            return False
+        except Exception as e:
+            print(f"Error starting logging session: {e}")
+            return False
+    
+    def stop_logging_session(self) -> bool:
+        """Stop the current logging session"""
+        try:
+            if self.current_session_id:
+                success = self.db_manager.end_session(self.current_session_id)
+                if success:
+                    self.current_session_id = None
+                    self.logging_enabled = False
+                return success
+            return True
+        except Exception as e:
+            print(f"Error stopping logging session: {e}")
+            return False
+    
+    def get_logging_sessions(self, active_only: bool = False) -> List[Dict[str, Any]]:
+        """Get list of all logging sessions"""
+        return self.db_manager.get_sessions(active_only=active_only)
+    
+    def load_session_data(self, session_id: int) -> Optional[pd.DataFrame]:
+        """Load data from a specific session"""
+        return self.db_manager.get_session_data(session_id)
+    
+    def delete_logging_session(self, session_id: int) -> bool:
+        """Delete a logging session and all its data"""
+        return self.db_manager.delete_session(session_id)
+    
+    def get_database_stats(self) -> Dict[str, Any]:
+        """Get database statistics"""
+        return self.db_manager.get_database_stats()

@@ -73,6 +73,7 @@ with col1:
     - **Data Visualization**: View real-time and historical measurement data
     - **Advanced Analytics**: Perform statistical analysis, anomaly detection, and trend analysis
     - **Data Export**: Export collected data in various formats
+    - **Data Logging**: Persistent data storage and session management
     """)
     
     if st.session_state.device_manager.is_connected():
