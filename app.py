@@ -71,6 +71,7 @@ with col1:
     - **Configuration**: Set measurement parameters and device settings
     - **Scan Control**: Start, stop, and monitor scanning operations
     - **Data Visualization**: View real-time and historical measurement data
+    - **Advanced Analytics**: Perform statistical analysis, anomaly detection, and trend analysis
     - **Data Export**: Export collected data in various formats
     """)
     
