@@ -1,0 +1,30 @@
+{
+  "connection": {
+    "baudrate": 115200,
+    "timeout": 1.0,
+    "auto_reconnect": true
+  },
+  "measurement": {
+    "range": "auto",
+    "frequency": 100,
+    "averaging": 1,
+    "threshold": 50
+  },
+  "scan": {
+    "continuous": true,
+    "interval": 0.01,
+    "auto_save": false,
+    "save_interval": 1000
+  },
+  "visualization": {
+    "max_points": 1000,
+    "update_rate": 10,
+    "auto_scale": true,
+    "show_statistics": true
+  },
+  "export": {
+    "default_format": "csv",
+    "include_statistics": true,
+    "timestamp_format": "iso"
+  }
+}
